@@ -21,15 +21,6 @@ export default async function HomePage(): Promise<JSX.Element> {
 
         <div className="w-full bg-gray-800 p-8 rounded-xl shadow-2xl space-y-4">
           <LoginForm />
-          <p className="text-center text-sm text-gray-400 pt-4">
-            Didn't have an account?
-            <Link
-              href="/signup"
-              className="text-green-500 font-medium hover:underline"
-            >
-              Register
-            </Link>
-          </p>
         </div>
       </main>
     </div>

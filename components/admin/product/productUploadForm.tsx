@@ -1,5 +1,7 @@
 "use client";
 import { useState, ChangeEvent, FormEvent } from "react";
+import ImageUploadSlot from "@/components/utils/imageUploadSlot";
+import clsx from "clsx";
 
 const categories = [
   { code: 1, name: "Vegetables & Fruits" },
@@ -20,7 +22,6 @@ interface FormData {
   stock: number | "";
   sku: string;
 }
-
 const ProductUploadForm = () => {
   const [formData, setFormData] = useState<FormData>({
     productName: "",
@@ -30,6 +31,8 @@ const ProductUploadForm = () => {
     stock: 0,
     sku: "",
   });
+
+  const [pending, setPending] = useState();
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
 
   const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
@@ -86,7 +89,7 @@ const ProductUploadForm = () => {
     data.append("file", selectedFile);
 
     try {
-      const response = await fetch("", {
+      const response = await fetch("http://localhost:3001/api/upload-product", {
         method: "POST",
         headers: {
           Authorization: `Bearer ${token}`,
@@ -105,50 +108,16 @@ const ProductUploadForm = () => {
     }
   };
 
-  const ImageUploadSlot = () => (
-    <div className="flex items-center justify-center w-full">
-      <label
-        htmlFor="dropzone-file"
-        className="flex flex-col items-center justify-center w-full h-28 border-2 border-gray-300 border-dashed rounded-lg cursor-pointer bg-gray-50 hover:bg-gray-100"
-      >
-        <div className="flex flex-col items-center justify-center pt-5 pb-6">
-          <svg
-            className="w-8 h-8 mb-2 text-gray-500"
-            aria-hidden="true"
-            xmlns="http://www.w3.org/2000/svg"
-            fill="none"
-            viewBox="0 0 20 16"
-          >
-            <path
-              stroke="currentColor"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth="2"
-              d="M13 13h3a3 3 0 0 0 0-6h-.025A5.56 5.56 0 0 0 16 6.5 5.5 5.5 0 0 0 5.207 5.021C5.137 5.017 5.071 5 5 5a4 4 0 0 0 0 8h2.167M10 15V6m0 0L8 8m2-2 2 2"
-            />
-          </svg>
-          <p className="text-sm text-gray-500">Upload</p>
-        </div>
-        <input
-          id="dropzone-file"
-          type="file"
-          className="hidden"
-          onChange={handleFileChange}
-        />
-      </label>
-    </div>
-  );
-
   return (
-    <div className="bg-white p-6 sm:p-8 rounded-xl shadow-lg max-w-3xl mx-auto my-10">
+    <div className="bg-gray-800 p-6 sm:p-8 rounded-xl shadow-lg max-w-3xl mx-auto my-10">
       <form onSubmit={handleSubmit} className="space-y-6">
         {/* Product Image Section */}
         <div>
-          <label className="block text-sm font-medium text-gray-800 mb-2">
+          <label className="block text-sm font-medium text-gray-300 mb-2">
             Product Image
           </label>
-          <div>
-            <ImageUploadSlot />
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            <ImageUploadSlot onChange={handleChange} />
           </div>
         </div>
 
@@ -156,18 +125,19 @@ const ProductUploadForm = () => {
         <div>
           <label
             htmlFor="productName"
-            className="block text-sm font-medium text-gray-800 mb-2"
+            className="block text-sm font-medium text-gray-300 mb-2"
           >
             Product Name
           </label>
+          {/* 5. Ubah warna field input */}
           <input
             type="text"
             id="productName"
             name="productName"
             value={formData.productName}
             onChange={handleChange}
-            placeholder="Type here"
-            className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-1 focus:ring-green-500 focus:border-green-500"
+            placeholder="e.g., Fresh Organic Tomatoes"
+            className="w-full px-3 py-2 bg-gray-700 border border-gray-600 text-gray-200 rounded-md shadow-sm focus:outline-none focus:ring-1 focus:ring-green-500 focus:border-green-500 placeholder-gray-500"
           />
         </div>
 
@@ -175,7 +145,7 @@ const ProductUploadForm = () => {
         <div>
           <label
             htmlFor="productDescription"
-            className="block text-sm font-medium text-gray-800 mb-2"
+            className="block text-sm font-medium text-gray-300 mb-2"
           >
             Product Description
           </label>
@@ -185,8 +155,8 @@ const ProductUploadForm = () => {
             rows={4}
             value={formData.productDescription}
             onChange={handleChange}
-            placeholder="Type here"
-            className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-1 focus:ring-green-500 focus:border-green-500"
+            placeholder="Add a detailed description for your product..."
+            className="w-full px-3 py-2 bg-gray-700 border border-gray-600 text-gray-200 rounded-md shadow-sm focus:outline-none focus:ring-1 focus:ring-green-500 focus:border-green-500 placeholder-gray-500"
           />
         </div>
 
@@ -194,7 +164,7 @@ const ProductUploadForm = () => {
         <div>
           <label
             htmlFor="category"
-            className="block text-sm font-medium text-gray-800 mb-2"
+            className="block text-sm font-medium text-gray-300 mb-2"
           >
             Category
           </label>
@@ -203,7 +173,7 @@ const ProductUploadForm = () => {
             name="category"
             value={formData.category}
             onChange={handleChange}
-            className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-1 focus:ring-green-500 focus:border-green-500"
+            className="w-full px-3 py-2 bg-gray-700 border border-gray-600 text-gray-200 rounded-md shadow-sm focus:outline-none focus:ring-1 focus:ring-green-500 focus:border-green-500"
           >
             <option value="">Select Category</option>
             {categories.map((cat) => (
@@ -214,12 +184,12 @@ const ProductUploadForm = () => {
           </select>
         </div>
 
-        {/* Price Section */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {/* Price, Stock, SKU Section */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div>
             <label
               htmlFor="productPrice"
-              className="block text-sm font-medium text-gray-800 mb-2"
+              className="block text-sm font-medium text-gray-300 mb-2"
             >
               Product Price
             </label>
@@ -230,13 +200,13 @@ const ProductUploadForm = () => {
               value={formData.productPrice}
               onChange={handleChange}
               min="0"
-              className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-1 focus:ring-green-500 focus:border-green-500"
+              className="w-full px-3 py-2 bg-gray-700 border border-gray-600 text-gray-200 rounded-md shadow-sm focus:outline-none focus:ring-1 focus:ring-green-500 focus:border-green-500 placeholder-gray-500"
             />
           </div>
           <div>
             <label
               htmlFor="stock"
-              className="block text-sm font-medium text-gray-800 mb-2"
+              className="block text-sm font-medium text-gray-300 mb-2"
             >
               Stock
             </label>
@@ -247,13 +217,13 @@ const ProductUploadForm = () => {
               value={formData.stock}
               onChange={handleChange}
               min="0"
-              className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-1 focus:ring-green-500 focus:border-green-500"
+              className="w-full px-3 py-2 bg-gray-700 border border-gray-600 text-gray-200 rounded-md shadow-sm focus:outline-none focus:ring-1 focus:ring-green-500 focus:border-green-500 placeholder-gray-500"
             />
           </div>
           <div>
             <label
-              htmlFor="stock"
-              className="block text-sm font-medium text-gray-800 mb-2"
+              htmlFor="sku"
+              className="block text-sm font-medium text-gray-300 mb-2"
             >
               SKU
             </label>
@@ -263,8 +233,8 @@ const ProductUploadForm = () => {
               name="sku"
               value={formData.sku}
               onChange={handleChange}
-              placeholder="sku"
-              className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-1 focus:ring-green-500 focus:border-green-500"
+              placeholder="e.g., FRU-TOM-001"
+              className="w-full px-3 py-2 bg-gray-700 border border-gray-600 text-gray-200 rounded-md shadow-sm focus:outline-none focus:ring-1 focus:ring-green-500 focus:border-green-500 placeholder-gray-500"
             />
           </div>
         </div>
@@ -273,9 +243,9 @@ const ProductUploadForm = () => {
         <div>
           <button
             type="submit"
-            className="w-full py-3 px-4 bg-green-600 text-white font-semibold rounded-lg shadow-md hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-opacity-75"
+            className="w-full py-3 px-4 bg-green-600 text-white font-semibold rounded-lg shadow-md hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-opacity-75 transition-colors"
           >
-            ADD
+            Add Product
           </button>
         </div>
       </form>

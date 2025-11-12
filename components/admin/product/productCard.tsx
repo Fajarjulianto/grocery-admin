@@ -1,5 +1,10 @@
+"use client";
+
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import { FaEdit, FaTrash } from "react-icons/fa";
+import { editProduct, deleteProduct } from "@/lib/apiService";
+import toast from "react-hot-toast";
 
 export interface Product {
   id: number | string;
@@ -7,18 +12,14 @@ export interface Product {
   description: string;
   category: string;
   price: number;
-  discountPrice?: number;
   imageUrl: string;
-  stock: number; // <-- 1. Tambahkan properti stock di sini
+  stock: number;
 }
 
 interface ProductCardProps {
   product: Product;
-  onEdit: (id: number | string) => void;
-  onDelete: (id: number | string) => void;
 }
 
-// Komponen baru untuk badge stok agar lebih rapi
 const StockBadge = ({ stock }: { stock: number }) => {
   const baseClasses = "text-xs font-bold px-2.5 py-1 rounded-full";
 
@@ -43,22 +44,31 @@ const StockBadge = ({ stock }: { stock: number }) => {
   );
 };
 
-const ProductCard: React.FC<ProductCardProps> = ({
-  product,
-  onEdit,
-  onDelete,
-}) => {
-  // 2. Ambil 'stock' dari props
-  const {
-    id,
-    name,
-    description,
-    category,
-    price,
-    discountPrice,
-    imageUrl,
-    stock,
-  } = product;
+const ProductCard: React.FC<ProductCardProps> = ({ product }) => {
+  const { id, name, description, category, price, imageUrl, stock } = product;
+
+  const handleDelete = async () => {
+    if (window.confirm(`Are you sure you want to delete ${name}?`)) {
+      const deletePromise = deleteProduct(id);
+
+      toast.promise(deletePromise, {
+        loading: "Deleting product...",
+        success: "Product deleted successfully!",
+        error: (err) => `Error: ${err.message}`,
+      });
+
+      try {
+        await deletePromise;
+        router.refresh();
+      } catch (error) {
+        console.error(error);
+      }
+    }
+  };
+  const router = useRouter();
+  const handleEdit = () => {
+    router.push(`admin/product/edit/${id}`);
+  };
 
   return (
     <div className="flex flex-col md:flex-row items-center bg-gray-700 p-4 rounded-xl shadow-md transition-shadow hover:shadow-lg hover:shadow-gray-900/50 w-full">
@@ -73,7 +83,6 @@ const ProductCard: React.FC<ProductCardProps> = ({
       </div>
 
       <div className="flex-grow text-center md:text-left">
-        {/* 3. Tampilkan badge stok dan kategori */}
         <div className="flex items-center gap-3 mb-2 justify-center md:justify-start">
           <StockBadge stock={stock} />
           <span className="text-xs font-semibold bg-blue-900 text-blue-200 px-2 py-1 rounded-full">
@@ -86,33 +95,23 @@ const ProductCard: React.FC<ProductCardProps> = ({
           {description}
         </p>
         <div className="flex items-center justify-center md:justify-start space-x-3 mt-3">
-          {discountPrice ? (
-            <>
-              <span className="text-2xl font-bold text-red-500">
-                ${discountPrice.toLocaleString("id-ID")}
-              </span>
-              <span className="text-md text-gray-500 line-through">
-                ${price.toLocaleString("id-ID")}
-              </span>
-            </>
-          ) : (
-            <span className="text-2xl font-bold text-gray-200">
-              ${price.toLocaleString("id-ID")}
-            </span>
-          )}
+          <span className="text-2xl font-bold text-gray-200">
+            ${price.toLocaleString("id-ID")}
+          </span>
         </div>
       </div>
 
       <div className="flex items-center space-x-3 mt-4 md:mt-0 md:ml-6">
         <button
-          onClick={() => onEdit(id)}
+          onClick={handleEdit}
           className="p-3 bg-gray-600 text-blue-400 rounded-full hover:bg-gray-500 transition-colors"
           aria-label="Edit Product"
         >
           <FaEdit size={18} />
         </button>
         <button
-          onClick={() => onDelete(id)}
+          onClick={handleDelete}
+          // onClick={}() => onDelete(id)
           className="p-3 bg-gray-600 text-red-400 rounded-full hover:bg-gray-500 transition-colors"
           aria-label="Delete Product"
         >
